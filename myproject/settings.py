@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,12 +21,26 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-0%h(j@&7bhq(g1j1*=d=ukht8o9xl#l8og+6iixavin8aznl@2'
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-0%h(j@&7bhq(g1j1*=d=ukht8o9xl#l8og+6iixavin8aznl@2')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
+# Configuration automatique pour dev et prod
 ALLOWED_HOSTS = []
+if DEBUG:
+    # Environnement de développement
+    ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+else:
+    # Environnement de production
+    ALLOWED_HOSTS = [
+        'test-ia-3e.onrender.com',
+        '.onrender.com',  # Accepte tous les sous-domaines Render
+    ]
+    # Ajouter d'autres domaines depuis variable d'environnement si besoin
+    additional_hosts = os.environ.get('ADDITIONAL_HOSTS', '')
+    if additional_hosts:
+        ALLOWED_HOSTS.extend(additional_hosts.split(','))
 
 
 # Application definition
@@ -119,6 +134,9 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
+# En production, collectstatic mettra tous les fichiers ici
+STATIC_ROOT = BASE_DIR / 'staticfiles' if not DEBUG else None
+
 # Media files
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -127,3 +145,20 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # https://docs.djangoproject.com/en/6.0/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Configuration de sécurité pour la production
+if not DEBUG:
+    # HTTPS
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    
+    # HSTS
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    
+    # Autres paramètres de sécurité
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_BROWSER_XSS_FILTER = True
+    X_FRAME_OPTIONS = 'DENY'
