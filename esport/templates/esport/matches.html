@@ -1,0 +1,125 @@
+{% extends 'esport/base.html' %}
+
+{% block title %}Matchs - Test Breakers{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Calendrier des Matchs</h1>
+        <p class="page-subtitle">Tous nos matchs passés et à venir</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="matches-filter">
+            <div class="filter-tabs">
+                <button class="filter-tab active" data-filter="all">Tous</button>
+                <button class="filter-tab" data-filter="upcoming">À venir</button>
+                <button class="filter-tab" data-filter="live">En cours</button>
+                <button class="filter-tab" data-filter="finished">Terminés</button>
+            </div>
+        </div>
+
+        <div class="matches-timeline">
+            {% for match in matches %}
+            <div class="match-card-timeline {% if match.result == 'victory' %}victory{% elif match.result == 'defeat' %}defeat{% endif %}" data-status="{{ match.status }}">
+                <div class="match-date-badge">
+                    <div class="match-day">{{ match.match_date|date:"d" }}</div>
+                    <div class="match-month">{{ match.match_date|date:"M" }}</div>
+                </div>
+                
+                <div class="match-content-timeline">
+                    <div class="match-header-timeline">
+                        <span class="match-game-badge" style="--neon-color: {{ match.game.neon_color }}">
+                            {{ match.game.name }}
+                        </span>
+                        {% if match.status == 'finished' %}
+                            {% if match.result == 'victory' %}
+                            <span class="status-badge victory">Victoire</span>
+                            {% elif match.result == 'defeat' %}
+                            <span class="status-badge defeat">Défaite</span>
+                            {% else %}
+                            <span class="status-badge draw">Nul</span>
+                            {% endif %}
+                        {% elif match.status == 'live' %}
+                            <span class="status-badge live">
+                                <span class="live-dot"></span> En cours
+                            </span>
+                        {% else %}
+                            <span class="status-badge upcoming">À venir</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="match-teams-timeline">
+                        <div class="team">
+                            <span class="team-name">Test Breakers</span>
+                            {% if match.score_us is not None %}
+                            <span class="team-score-big">{{ match.score_us }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="match-vs-big">VS</div>
+                        <div class="team">
+                            {% if match.score_them is not None %}
+                            <span class="team-score-big">{{ match.score_them }}</span>
+                            {% endif %}
+                            <span class="team-name">{{ match.opponent }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="match-meta-timeline">
+                        <div class="match-time">
+                            <i class="far fa-clock"></i> {{ match.match_date|date:"H:i" }}
+                        </div>
+                        {% if match.tournament %}
+                        <div class="match-tournament-badge">
+                            <i class="fas fa-trophy"></i> {{ match.tournament }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state-large">
+                <i class="fas fa-calendar-times"></i>
+                <p>Aucun match enregistré pour le moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<script>
+    // Filtre des matchs
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            // Update active tab
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            
+            const filter = tab.dataset.filter;
+            const matches = document.querySelectorAll('.match-card-timeline');
+            
+            matches.forEach(match => {
+                if (filter === 'all' || match.dataset.status === filter) {
+                    match.style.display = 'flex';
+                } else {
+                    match.style.display = 'none';
+                }
+            });
+        });
+    });
+    
+    // Bug: Ralentissement artificiel au chargement
+    document.addEventListener('DOMContentLoaded', function() {
+        const content = document.querySelector('.matches-timeline');
+        if (content) {
+            content.style.opacity = '0';
+            setTimeout(function() {
+                content.style.transition = 'opacity 0.5s';
+                content.style.opacity = '1';
+            }, 3000);
+        }
+    });
+</script>
+{% endblock %}

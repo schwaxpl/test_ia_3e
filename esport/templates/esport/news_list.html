@@ -1,0 +1,50 @@
+{% extends 'esport/base.html' %}
+
+{% block title %}Actualités - Test Breakers{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Actualités</h1>
+        <p class="page-subtitle">Toutes les nouvelles de Test Breakers</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div style="margin-bottom: 2rem; text-align: center;">
+            <button class="btn btn-primary" onclick="" style="margin-right: 1rem;"><i class="fas fa-filter"></i> Filtrer par jeu</button>
+            <button class="btn btn-secondary"><i class="fas fa-sort"></i> Trier par date</button>
+        </div>
+        <div class="news-full-grid">
+            {% for article in news %}
+            <article class="news-card-full">
+                <div class="news-image-full" style="background-image: url('{{ article.thumbnail }}')"></div>
+                <div class="news-content-full">
+                    <div class="news-header">
+                        {% if article.game %}
+                        <span class="news-category" style="--neon-color: {{ article.game.neon_color }}">
+                            {{ article.game.name }}
+                        </span>
+                        {% endif %}
+                        <span class="news-date">{{ article.published_date|date:"d/m/Y" }}</span>
+                    </div>
+                    <h2 class="news-title-full">{{ article.title }}</h2>
+                    <p class="news-text">{{ article.content|truncatewords:50 }}</p>
+                    <div class="news-footer">
+                        <span class="news-author">
+                            <i class="fas fa-user"></i> {{ article.author }}
+                        </span>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <div class="empty-state-large">
+                <i class="fas fa-newspaper"></i>
+                <p>Aucune actualité disponible pour le moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

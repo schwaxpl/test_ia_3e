@@ -1,0 +1,126 @@
+{% extends 'esport/base.html' %}
+
+{% block title %}Test Breakers - Équipe Esport Multigaming{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">
+            <span class="glitch" data-text="TEST BREAKERS">TEST BREAKERS</span>
+        </h1>
+        <p class="hero-subtitle">Équipe Esport Multigamming de Compétision</p>
+        <div class="hero-games">
+            {% for game in games %}
+            <a href="{% url 'esport:game_detail' game.slug %}" class="game-badge" style="--neon-color: {{ game.neon_color }}">
+                {{ game.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="hero-overlay"></div>
+</section>
+
+<section class="section about-section">
+    <div class="container">
+        <h2 class="section-title">À Propos de Nous</h2>
+        <div class="about-content">
+            <p class="about-text">
+                Test Breakers est une équipe esport multigamming profesionnelle fondée en 2024. 
+                Nous sommes présent sur les plus grandes scènes compétitives avec des rosters 
+                d'élite sur Fortnite, League of Legends et Valorant.
+            </p>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">{{ games.count }}</div>
+                    <div class="stat-label">Jeux</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">15+</div>
+                    <div class="stat-label">Joueurs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">20+</div>
+                    <div class="stat-label">Tournois</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">5</div>
+                    <div class="stat-label">Victoires</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section news-section">
+    <div class="container">
+        <h2 class="section-title">Dernières Actualités</h2>
+        <div class="news-grid">
+            {% for article in latest_news %}
+            <article class="news-card">
+                <div class="news-image" style="background-image: url('{{ article.thumbnail }}')"></div>
+                <div class="news-content">
+                    {% if article.game %}
+                    <span class="news-category" style="--neon-color: {{ article.game.neon_color }}">
+                        {{ article.game.name }}
+                    </span>
+                    {% endif %}
+                    <h3 class="news-title">{{ article.title }}</h3>
+                    <p class="news-excerpt">{{ article.content|truncatewords:20 }}</p>
+                    <div class="news-meta">
+                        <span class="news-author">{{ article.author }}</span>
+                        <span class="news-date">{{ article.published_date|date:"d/m/Y" }}</span>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <p class="empty-state">Aucune actualité disponible pour le moment.</p>
+            {% endfor %}
+        </div>
+        <div class="text-center">
+            <a href="{% url 'esport:news_list' %}" class="btn btn-primary">Voir toutes les actualités</a>
+        </div>
+    </div>
+</section>
+
+<section class="section matches-section">
+    <div class="container">
+        <h2 class="section-title">Prochains Matchs</h2>
+        <div class="matches-list">
+            {% for match in upcoming_matches %}
+            <div class="match-card {% if match.status == 'live' %}live{% endif %}">
+                <div class="match-game" style="--neon-color: {{ match.game.neon_color }}">
+                    {{ match.game.name }}
+                </div>
+                <div class="match-teams">
+                    <div class="team team-home">
+                        <span class="team-name">Test Breakers</span>
+                    </div>
+                    <div class="match-vs">VS</div>
+                    <div class="team team-away">
+                        <span class="team-name">{{ match.opponent }}</span>
+                    </div>
+                </div>
+                <div class="match-info">
+                    <div class="match-date">
+                        <i class="far fa-calendar"></i> {{ match.match_date|date:"d/m/Y H:i" }}
+                    </div>
+                    {% if match.tournament %}
+                    <div class="match-tournament">{{ match.tournament }}</div>
+                    {% endif %}
+                </div>
+                {% if match.status == 'live' %}
+                <div class="live-indicator">
+                    <span class="live-dot"></span> EN DIRECT
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="empty-state">Aucun match prévu pour le moment.</p>
+            {% endfor %}
+        </div>
+        <div class="text-center">
+            <a href="{% url 'esport:matches' %}" class="btn btn-primary">Voir tous les matchs</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

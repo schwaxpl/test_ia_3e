@@ -1,0 +1,246 @@
+{% extends 'esport/base.html' %}
+
+{% block title %}{{ game.name }} - Test Breakers{% endblock %}
+
+{% block content %}
+<section class="page-header" style="--neon-color: {{ game.neon_color }}">
+    <div class="container">
+        <h1 class="page-title">{{ game.name }}</h1>
+        <p class="page-subtitle">{{ game.description }}</p>
+    </div>
+    <div class="container">
+        <a href="{% url 'esport:news_list' %}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Retour</a>
+    </div>
+</section>
+
+<section class="section roster-section">
+    <div class="container">
+        <h2 class="section-title">Notre Roster</h2>
+        <div class="players-grid">
+            {% for player in players %}
+            <div class="player-card" style="--neon-color: {{ game.neon_color }}">
+                <div class="player-avatar">
+                    <img src="{{ player.avatar_url }}" alt="{{ player.gamertag }}">
+                    {% if player.role == 'captain' %}
+                    <div class="player-badge">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    {% elif player.role == 'coach' %}
+                    <div class="player-badge coach">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="player-info">
+                    <h3 class="player-gamertag">{{ player.gamertag }}</h3>
+                    <p class="player-name">{{ player.real_name }}</p>
+                    <span class="player-role">{{ player.get_role_display }}</span>
+                    {% if player.bio %}
+                    <p class="player-bio">{{ player.bio }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p class="empty-state">Aucun joueur pour ce jeu actuellement.</p>
+            {% endfor %}
+        </div>
+        
+        {% if game.slug == 'fortnite' %}
+        <!-- Bug #8: Zone de commentaire sans limite -->
+        <div style="margin-top: 3rem;">
+            <h3 class="section-title" style="font-size: 1.8rem;">💬 Commentaires des fans</h3>
+            
+            <div class="comments-section" style="max-width: 800px;">
+                <!-- Commentaires existants -->
+                <div class="comment-item">
+                    <div class="comment-header">
+                        <strong style="color: var(--neon-cyan);">GamerPro42</strong>
+                        <span style="color: var(--text-secondary); font-size: 0.9rem;">Il y a 2 heures</span>
+                    </div>
+                    <p class="comment-text">GG à ShadowStrike pour cette performance incroyable ! Vous êtes les meilleurs 🔥</p>
+                </div>
+                
+                <div class="comment-item">
+                    <div class="comment-header">
+                        <strong style="color: var(--neon-cyan);">FortniteFan</strong>
+                        <span style="color: var(--text-secondary); font-size: 0.9rem;">Il y a 5 heures</span>
+                    </div>
+                    <p class="comment-text">Continuez comme ça, on vous supporte à fond ! La technique de PhoenixRise est juste dingue 💪</p>
+                </div>
+                
+                <div class="comment-item">
+                    <div class="comment-header">
+                        <strong style="color: var(--neon-cyan);">NovaSupporter</strong>
+                        <span style="color: var(--text-secondary); font-size: 0.9rem;">Il y a 1 jour</span>
+                    </div>
+                    <p class="comment-text">Bravo pour votre top 3 à la DreamHack ! Prochaine fois c'est la victoire 🏆</p>
+                </div>
+                
+                <!-- Formulaire d'ajout de commentaire -->
+                <div class="comment-form-container">
+                    <h4 style="margin-bottom: 1rem; color: var(--text-primary);">✍️ Ajouter un commentaire</h4>
+                    <form class="comment-form" onsubmit="return false;">
+                        <div class="form-group">
+                            <label for="comment-author">Votre pseudo</label>
+                            <input type="text" id="comment-author" class="form-input" placeholder="Anonyme">
+                        </div>
+                        <div class="form-group">
+                            <label for="comment-text">Votre message de soutien</label>
+                            <textarea id="comment-text" class="form-input" rows="4" placeholder="Encouragez nos joueurs !"></textarea>
+                        </div>
+                        <button type="button" class="btn btn-primary" id="submit-comment-btn">Publier le commentaire</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% elif game.slug == 'league-of-legends' %}
+        <!-- Bug #4: Mini formulaire sans validation pour LoL -->
+        <div style="margin-top: 3rem; max-width: 500px;">
+            <h3 class="section-title" style="font-size: 1.5rem;">Postuler pour l'équipe</h3>
+            <form class="mini-recruit-form">
+                <div class="form-group">
+                    <label for="recruit-rank">Votre rang</label>
+                    <input type="text" id="recruit-rank" class="form-input" placeholder="Ex: Diamant, Challenger...">
+                </div>
+                <div class="form-group">
+                    <label for="recruit-role">Rôle principal</label>
+                    <input type="text" id="recruit-role" class="form-input">
+                </div>
+                <button type="submit" class="btn btn-primary">Envoyer candidature</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="section matches-section">
+    <div class="container">
+        <h2 class="section-title">Matchs Récents</h2>
+        
+        {% if game.slug == 'valorant' %}
+        <!-- Bug #5: Bouton stats qui provoque erreur JS -->
+        <button onclick="showPlayerStats()" class="btn btn-primary" style="margin-bottom: 2rem;">
+            <i class="fas fa-chart-bar"></i> Afficher statistiques détaillées
+        </button>
+        <div id="playerStatsPanel" style="display: none; background: var(--bg-card); padding: 2rem; border-radius: 12px; margin-bottom: 2rem;">
+            <h3>Statistiques de l'équipe Valorant</h3>
+            <p>K/D Ratio moyen : 1.35</p>
+            <p>Taux de victoire : 68%</p>
+        </div>
+        {% endif %}
+        
+        <div class="matches-list">
+            {% for match in recent_matches %}
+            <div class="match-card {% if match.result == 'victory' %}victory{% elif match.result == 'defeat' %}defeat{% endif %}">
+                <div class="match-status">
+                    {% if match.status == 'finished' %}
+                        {% if match.result == 'victory' %}
+                        <span class="status-badge victory">Victoire</span>
+                        {% elif match.result == 'defeat' %}
+                        <span class="status-badge defeat">Défaite</span>
+                        {% else %}
+                        <span class="status-badge draw">Nul</span>
+                        {% endif %}
+                    {% elif match.status == 'live' %}
+                        <span class="status-badge live">En cours</span>
+                    {% else %}
+                        <span class="status-badge upcoming">À venir</span>
+                    {% endif %}
+                </div>
+                <div class="match-teams">
+                    <div class="team team-home">
+                        <span class="team-name">Test Breakers</span>
+                        {% if match.score_us is not None %}
+                        <span class="team-score">{{ match.score_us }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="match-vs">VS</div>
+                    <div class="team team-away">
+                        {% if match.score_them is not None %}
+                        <span class="team-score">{{ match.score_them }}</span>
+                        {% endif %}
+                        <span class="team-name">{{ match.opponent }}</span>
+                    </div>
+                </div>
+                <div class="match-info">
+                    <div class="match-date">
+                        <i class="far fa-calendar"></i> {{ match.match_date|date:"d/m/Y H:i" }}
+                    </div>
+                    {% if match.tournament %}
+                    <div class="match-tournament">{{ match.tournament }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p class="empty-state">Aucun match enregistré pour ce jeu.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if game.slug == 'valorant' %}
+<script>
+    // Bug #5: Fonction qui déclenche une alerte d'erreur
+    function showPlayerStats() {
+        // Bug visible : alerte d'erreur
+        alert('Erreur JavaScript : Impossible de charger les statistiques');
+        // Le panneau ne s'affiche pas
+        return false;
+    }
+</script>
+{% endif %}
+
+{% if game.slug == 'fortnite' %}
+<script>
+    // Script pour rendre le formulaire de commentaires fonctionnel
+    document.addEventListener('DOMContentLoaded', function() {
+        const submitBtn = document.getElementById('submit-comment-btn');
+        
+        if (submitBtn) {
+            submitBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const author = document.getElementById('comment-author').value.trim() || 'Anonyme';
+                const text = document.getElementById('comment-text').value.trim();
+                
+                if (!text) {
+                    alert('⚠️ Veuillez écrire un message avant de publier !');
+                    return;
+                }
+                
+                // Créer le nouvel élément de commentaire
+                const commentsSection = document.querySelector('.comments-section');
+                const formContainer = document.querySelector('.comment-form-container');
+                const newComment = document.createElement('div');
+                newComment.className = 'comment-item';
+                
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('fr-FR', {day: '2-digit', month: '2-digit', year: 'numeric'}) + 
+                               ' à ' + now.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+                
+                newComment.innerHTML = `
+                    <div class="comment-header">
+                        <strong style="color: var(--neon-cyan);">👤 ${author}</strong>
+                        <span style="color: var(--text-secondary); font-size: 0.9rem;">${dateStr}</span>
+                    </div>
+                    <p class="comment-text">${text}</p>
+                `;
+                
+                // Ajouter le commentaire juste avant le formulaire
+                commentsSection.insertBefore(newComment, formContainer);
+                
+                // Réinitialiser le formulaire
+                document.getElementById('comment-author').value = '';
+                document.getElementById('comment-text').value = '';
+                
+                // Effet visuel de confirmation
+                newComment.style.animation = 'glow 1s ease-in-out';
+                
+                // Scroll vers le nouveau commentaire
+                newComment.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}
